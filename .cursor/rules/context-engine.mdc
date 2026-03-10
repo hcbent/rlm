@@ -1,0 +1,34 @@
+---
+description: Use the context engine for code questions in this repo
+globs: "**/*.py"
+alwaysApply: true
+---
+
+# Use the context engine for code context
+
+This project includes a **context engine** (bdw-rlm) that returns structurally relevant code (imports, call graph, symbols) instead of full-file dumps.
+
+## When the user asks about code in this repo
+
+1. **Get optimized context** by running:
+   ```bash
+   python cli.py "<user's exact question or task>" --repo .
+   ```
+   If a venv exists: `.venv/bin/python cli.py "..." --repo .`
+
+2. **Use the command output** as your main code context. It contains:
+   - A short file tree
+   - Import relationships
+   - Relevant code slices (functions/classes), not whole files
+
+3. Answer or implement using that context. Prefer it over loading many files via @-mentions.
+
+## When to skip
+
+- Question is not about this codebase
+- User already pointed at a single file and the ask is trivial
+- `cli.py` or the engine is not available → fall back to normal context
+
+## Reference
+
+See `AGENTS.md` in the project root for full instructions and optional server/feedback usage.

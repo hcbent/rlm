@@ -1,0 +1,11 @@
+.venv/
+venv/
+env/
+.context-engine/
+__pycache__/
+*.pyc
+.mypy_cache/
+.pytest_cache/
+*.egg-info/
+dist/
+build/

@@ -85,6 +85,23 @@ uvicorn server:app --reload --port 8765
 - **Latency**: <200 ms for context pack generation (after index build).
 - **Index build**: <10 s for repos under ~10k files.
 
+## Testing
+
+Run all tests (no extra deps beyond the project):
+
+```bash
+python tests/run.py
+```
+
+With coverage (requires `pip install coverage`):
+
+```bash
+pip install coverage
+python tests/run.py
+```
+
+Coverage is reported for `src/context_engine/`. Optional dev deps: `pip install -e ".[dev]"` for pytest and coverage.
+
 ## Implementation Status
 
 - [x] Phase 1: Core (AST analyzer, import/call/symbol index, SQLite schema)

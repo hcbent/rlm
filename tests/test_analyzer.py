@@ -45,6 +45,37 @@ def foo():
         self.assertIn("def main", slice_main)
         self.assertIn("foo()", slice_main)
 
+    def test_get_dependencies(self):
+        a = CodeStructureAnalyzer(str(self.repo))
+        a.build_import_graph()
+        a_py = str((self.repo / "a.py").resolve())
+        deps = a.get_dependencies(a_py, depth=1)
+        self.assertIn(str((self.repo / "b.py").resolve()), deps)
+
+    def test_get_dependents(self):
+        a = CodeStructureAnalyzer(str(self.repo))
+        a.build_import_graph()
+        b_py = str((self.repo / "b.py").resolve())
+        dependents = a.get_dependents(b_py, depth=1)
+        self.assertIn(str((self.repo / "a.py").resolve()), dependents)
+
+    def test_build_call_graph(self):
+        a = CodeStructureAnalyzer(str(self.repo))
+        a.build_call_graph()
+        a_py = str((self.repo / "a.py").resolve())
+        # main in a.py calls foo
+        keys = [k for k in a.call_graph if a_py in k and "main" in k]
+        self.assertGreater(len(keys), 0)
+
+    def test_ignores_venv(self):
+        (self.repo / ".venv").mkdir()
+        (self.repo / ".venv" / "lib").mkdir(parents=True)
+        (self.repo / ".venv" / "lib" / "site.py").write_text("pass")
+        a = CodeStructureAnalyzer(str(self.repo))
+        files = a._iter_python_files()
+        self.assertFalse(any(".venv" in f for f in files), "should not index .venv")
+        self.assertTrue(any("a.py" in f for f in files), "should index repo python files")
+
 
 if __name__ == "__main__":
     unittest.main()

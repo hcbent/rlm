@@ -87,7 +87,7 @@ It will block reading from stdin; that’s expected. Stop with Ctrl+C.
 
 | What | How |
 |------|-----|
-| **Add the server** | Cursor: **Settings → Features → MCP → Add new MCP server**. Name (e.g. `RLM`), Command: `python -m context_engine.mcp_server`. |
+| **Add the server** | Cursor: **Settings** (Cmd+Shift+J) → **Tools & MCP**, or add RLM to `~/.cursor/mcp.json` / `.cursor/mcp.json` with `"command": "python"`, `"args": ["-m", "context_engine.mcp_server"]`. See [docs/MCP_SETUP.md](docs/MCP_SETUP.md). |
 | **Use a venv or specific Python** | Set Command to the full path to that Python, e.g. `/path/to/myvenv/bin/python -m context_engine.mcp_server`. |
 | **Run from repo without install** | Command: `cd /path/to/bdw-rlm && python -m context_engine.mcp_server` (replace with your bdw-rlm path). |
 | **Disable** | In Cursor MCP settings, turn the server off or remove it. |

@@ -19,26 +19,56 @@ pip install 'bdw-rlm @ git+https://github.com/wortmanb/bdw-rlm.git'
 
 ## 2. Add the MCP server in Cursor
 
-1. Open **Cursor Settings** → **Features** → **MCP**.
-2. Click **"+ Add new MCP server"**.
-3. Choose a name (e.g. **RLM**).
-4. Set the **Command** to run the server over stdio.
+Cursor configures MCP via **Tools & MCP** in Settings. You can add RLM in one of two ways.
 
-**If bdw-rlm is installed in your environment:**
+### Option A: Edit `mcp.json` (recommended)
 
-```bash
-python -m context_engine.mcp_server
+Create or edit `mcp.json` in one of these locations:
+
+- **Global (all projects):** `~/.cursor/mcp.json`
+- **This project only:** `.cursor/mcp.json` in the project root (commit to share with the team)
+
+Add the RLM server using a `command` and `args`:
+
+**If bdw-rlm is installed** (e.g. `pip install -e .` from the repo):
+
+```json
+{
+  "mcpServers": {
+    "rlm": {
+      "command": "python",
+      "args": ["-m", "context_engine.mcp_server"]
+    }
+  }
+}
 ```
 
-**If you're running from the repo directory** (no global install):
+**If you're running from the repo without installing** (replace with your actual bdw-rlm path):
 
-```bash
-cd /path/to/bdw-rlm && python -m context_engine.mcp_server
+```json
+{
+  "mcpServers": {
+    "rlm": {
+      "command": "bash",
+      "args": ["-c", "cd /path/to/bdw-rlm && python -m context_engine.mcp_server"]
+    }
+  }
+}
 ```
 
-(Replace `/path/to/bdw-rlm` with the real path, e.g. `~/git/bdw-rlm`.)
+Save the file, then **restart Cursor** so the server is loaded. RLM tools will appear for Agent in chat.
 
-5. Save. The RLM tools will show up in Composer.
+### Option B: Settings UI
+
+1. Open **Cursor Settings** (Mac: **Cmd + Shift + J** / Windows/Linux: **Ctrl + Shift + J**).
+2. Go to **Tools & MCP** in the sidebar.
+3. Click **Add new MCP server** (or equivalent) and configure:
+   - **Name:** e.g. `rlm`
+   - **Type:** command (local)
+   - **Command:** the executable, e.g. `python`
+   - **Args:** e.g. `-m`, `context_engine.mcp_server` (if the UI supports separate args)
+
+If the UI only has a single command field, try: `python -m context_engine.mcp_server`. Restart Cursor after saving.
 
 ## 3. How Claude uses it
 
@@ -73,13 +103,16 @@ If Python isn’t on PATH, use the full path to your Python or a venv executable
 ## 5. Troubleshooting
 
 - **“No module named 'context_engine'”**  
-  Install the package: `pip install -e .` from the bdw-rlm repo, or use the `cd /path/to/bdw-rlm && python -m ...` form in the MCP command.
+  Install the package: `pip install -e .` from the bdw-rlm repo, or use the `command`/`args` form that runs from the repo directory (e.g. `bash -c "cd /path/to/bdw-rlm && python -m context_engine.mcp_server"`).
 
 - **“No module named 'mcp'”**  
   Install deps: `pip install mcp` or `pip install -e .` (mcp is in the project’s dependencies).
 
 - **Tools don’t appear**  
-  Restart Cursor after changing MCP settings. Ensure the server command runs without errors in a terminal.
+  Restart Cursor fully after changing `mcp.json` or Tools & MCP settings. Confirm the server runs in a terminal: `python -m context_engine.mcp_server` (it will block on stdin; that’s expected).
+
+- **Inspect MCP in Cursor**  
+  Open **Settings** (Cmd + Shift + J / Ctrl + Shift + J) → **Tools & MCP** to enable/disable servers. Open the **Output** panel (Cmd + Shift + U / Ctrl + Shift + U), choose **MCP Logs**, to see server output and errors.
 
 ## Alternative: no MCP (CLI + global rule)
 

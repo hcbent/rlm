@@ -1,3 +1,8 @@
+---
+description: 
+alwaysApply: true
+---
+
 # Agent instructions: using the context engine
 
 When answering **code-related questions** about this repo (refactors, bugs, “where is X”, “how does Y work”), use the **context engine** so your context is structurally relevant instead of dumping whole files.

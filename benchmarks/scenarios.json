@@ -1,0 +1,29 @@
+{
+  "scenarios": [
+    {
+      "id": "main_entry",
+      "query": "Where is the main entry point of this project, and what does it do?",
+      "expected_files": ["cli.py", "server.py"]
+    },
+    {
+      "id": "scorer_usage",
+      "query": "How does RelevanceScorer record_usage work and how does it update the multiplier?",
+      "expected_files": ["src/context_engine/scorer.py"]
+    },
+    {
+      "id": "context_pack_flow",
+      "query": "What is the flow from a user query to a ContextPack? Which components are involved?",
+      "expected_files": ["src/context_engine/hook.py", "src/context_engine/builder.py", "src/context_engine/scorer.py"]
+    },
+    {
+      "id": "ast_slice",
+      "query": "How does the analyzer extract an AST slice for a specific function or class?",
+      "expected_files": ["src/context_engine/analyzer.py"]
+    },
+    {
+      "id": "feedback_loop",
+      "query": "How does the feedback loop work when the model uses or ignores provided context?",
+      "expected_files": ["src/context_engine/parser.py", "src/context_engine/scorer.py"]
+    }
+  ]
+}

@@ -63,6 +63,62 @@ python cli.py "fix the bug in login" --repo ../other-repo --max-tokens 4000
 python cli.py --serve --port 8765
 ```
 
+### MCP server (use in any project)
+
+Expose RLM as **tools** to Claude in Cursor or Claude Desktop so every session can use it for any repo. One-time setup; then the agent can call RLM from any workspace.
+
+#### Starting the server
+
+Cursor (and Claude Desktop) start the server automatically when you have it configured—you don’t run it by hand for normal use. The server uses **stdio**: the host spawns `python -m context_engine.mcp_server` and talks to it over stdin/stdout.
+
+**To run the server yourself** (e.g. to confirm it starts or to inspect logs):
+
+```bash
+# From anywhere, if bdw-rlm is installed:
+python -m context_engine.mcp_server
+
+# From the repo without installing (stdio only; Cursor will do the same):
+cd /path/to/bdw-rlm && python -m context_engine.mcp_server
+```
+
+It will block reading from stdin; that’s expected. Stop with Ctrl+C.
+
+#### Managing the server
+
+| What | How |
+|------|-----|
+| **Add the server** | Cursor: **Settings → Features → MCP → Add new MCP server**. Name (e.g. `RLM`), Command: `python -m context_engine.mcp_server`. |
+| **Use a venv or specific Python** | Set Command to the full path to that Python, e.g. `/path/to/myvenv/bin/python -m context_engine.mcp_server`. |
+| **Run from repo without install** | Command: `cd /path/to/bdw-rlm && python -m context_engine.mcp_server` (replace with your bdw-rlm path). |
+| **Disable** | In Cursor MCP settings, turn the server off or remove it. |
+| **Restart** | Restart Cursor (or reload the window) so the host restarts the server process. |
+| **Per-project data** | Relevance DB is stored under each project’s `.context-engine/` when you pass that project’s path as `repo_path`. The server does not store global state. |
+
+**Troubleshooting:** If tools don’t appear, confirm the command runs in a terminal without errors (`python -m context_engine.mcp_server`). Fix any missing `context_engine` or `mcp` by installing: `pip install -e .` from the bdw-rlm repo. See [docs/MCP_SETUP.md](docs/MCP_SETUP.md) for more.
+
+#### Referencing RLM from an agent
+
+Once the MCP server is configured, the agent sees two tools and can call them in any project.
+
+1. **get_context(query, repo_path, max_tokens?)**  
+   Call this when the user asks about code in the current project.
+   - **query**: The user’s question or task (e.g. “Where is the main entry point?” or “How does auth work?”).
+   - **repo_path**: **Full path to the current project/workspace root** (e.g. the open folder in Cursor). The agent must pass this explicitly; the server does not know the workspace on its own.
+   - **max_tokens**: (Optional) Context size cap; default 8000.  
+   Returns a single string: file tree, import hints, and relevant code. Use that as the code context when answering.
+
+2. **record_feedback(response, repo_path)**  
+   Call this after replying to a code question that used RLM context.
+   - **response**: The model’s reply (or combined reply if multi-turn).
+   - **repo_path**: Same project root path used in `get_context`.  
+   Updates relevance so future queries for that project can get better context.
+
+**Agent workflow:** When the user asks about code, call `get_context(user_question, workspace_root_path)`, use the returned string as the code context, then answer. After answering, call `record_feedback(your_reply, workspace_root_path)`.
+
+To encourage the agent to use RLM, you can add a **Cursor rule** (e.g. in **Rules for AI** or `.cursor/rules/`) that says: for code questions in this workspace, use the RLM tool `get_context` with the current workspace path as `repo_path`, then answer from that context and call `record_feedback` with your response.
+
+**Full setup** (Cursor and Claude Desktop config, troubleshooting, non-MCP option): [docs/MCP_SETUP.md](docs/MCP_SETUP.md).
+
 ### HTTP API
 
 ```bash
@@ -84,6 +140,18 @@ uvicorn server:app --reload --port 8765
 - **Recall**: >85% of relevant files included.
 - **Latency**: <200 ms for context pack generation (after index build).
 - **Index build**: <10 s for repos under ~10k files.
+
+## Benchmark: RLM vs no RLM
+
+Compare context size and optional Claude API behavior with vs without the context engine:
+
+```bash
+python benchmarks/run_benchmark.py              # token comparison
+python benchmarks/run_benchmark.py --write-prompts   # write prompt files for manual Claude runs
+python benchmarks/run_benchmark.py --api anthropic   # call Claude API (set ANTHROPIC_API_KEY)
+```
+
+See [benchmarks/README.md](benchmarks/README.md) for how to run Claude manually with each context and compare results.
 
 ## Testing
 
